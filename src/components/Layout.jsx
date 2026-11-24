@@ -2,61 +2,105 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { USE_MOCK } from '../services/index.js';
-const NAV = [['/', 'Ana səhifə', '⌂'], ['/catalog', 'Kataloq', '⚙'], ['/cart', 'Səbət', '🛒'], ['/tickets', 'Sifarişlər', '☰'], ['/debt', 'Borc', '₼'], ['/profile', 'Profil', '☺']];
+import {
+  DashboardIcon,
+  CatalogIcon,
+  CartIcon,
+  OrdersIcon,
+  LedgerIcon,
+  UserIcon,
+  LogoutIcon,
+} from './icons.jsx';
+
+const NAV = [
+  ['/', 'Ana səhifə', DashboardIcon],
+  ['/catalog', 'Kataloq', CatalogIcon],
+  ['/cart', 'Səbət', CartIcon],
+  ['/tickets', 'Sifarişlər', OrdersIcon],
+  ['/debt', 'Borc', LedgerIcon],
+  ['/profile', 'Profil', UserIcon],
+];
+
+function initialsOf(name) {
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('') || 'EA';
+}
+
 export default function Layout() {
-  const { user, logout } = useAuth(); const { count } = useCart(); const nav = useNavigate();
-  const links = (cls) => NAV.map(([to, label, ic]) => (
-    <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `${cls}${isActive ? ' on' : ''}`}>
-      <span aria-hidden>{ic}</span><span>{label}</span>{to === '/cart' && count > 0 && <b className="cnt">{count}</b>}
-    </NavLink>));
-  return (
-   
-<div className="shell">
-  <aside className="side">
+  const { user, logout } = useAuth();
+  const { count } = useCart();
+  const nav = useNavigate();
+  const displayName = user.shop_name || user.full_name;
 
-    <div className="brand">
-      <img
-        src="/logo.png"
-        alt="Elxan Avto"
-        className="sidebar-logo"
-      />
-    </div>
-
-    <nav>{links('nl')}</nav>
-
-    <div className="who">
-      <strong>{user.shop_name || user.full_name}</strong>
-      <small>{user.phone_number}</small>
-
-      <button
-        className="btn ghost"
-        onClick={async () => {
-          await logout();
-          nav('/login');
-        }}
+  const links = (cls, iconSize) =>
+    NAV.map(([to, label, Icon]) => (
+      <NavLink
+        key={to}
+        to={to}
+        end={to === '/'}
+        className={({ isActive }) => `${cls}${isActive ? ' on' : ''}`}
       >
-        Çıxış et
-      </button>
-    </div>
+        <Icon size={iconSize} />
+        <span>{label}</span>
+        {to === '/cart' && count > 0 && <b className="cnt">{count}</b>}
+      </NavLink>
+    ));
 
-  </aside>
+  return (
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          <img src="/logo.png" alt="Elxan Avto" className="sidebar-logo" />
+          <span className="brand-sub">Topdansatış portalı</span>
+        </div>
 
-  <div className="main">
-    {USE_MOCK && (
-      <div className="mockbar">
-        Demo rejimi — sınaq məlumatları istifadə olunur, serverə qoşulmayıb.
+        <nav aria-label="Əsas menyu">{links('nl', 18)}</nav>
+
+        <div className="who">
+          <div className="who-row">
+            <div className="who-av" aria-hidden="true">
+              {initialsOf(displayName)}
+            </div>
+            <div className="who-meta">
+              <strong title={displayName}>{displayName}</strong>
+              <small>{user.phone_number}</small>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="side-logout"
+            onClick={async () => {
+              await logout();
+              nav('/login');
+            }}
+          >
+            <LogoutIcon size={16} />
+            <span>Çıxış et</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="main">
+        {USE_MOCK && (
+          <div className="mockbar">
+            <span className="mockbar-dot" aria-hidden="true" />
+            <span>Demo rejimi — sınaq məlumatları istifadə olunur, serverə qoşulmayıb.</span>
+          </div>
+        )}
+
+        <main>
+          <Outlet />
+        </main>
       </div>
-    )}
 
-    <main>
-      <Outlet />
-    </main>
-  </div>
-
-  <nav className="tabs">
-    {links('tab')}
-  </nav>
-</div>
-
+      <nav className="tabs" aria-label="Mobil menyu">
+        {links('tab', 18)}
+      </nav>
+    </div>
   );
 }

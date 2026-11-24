@@ -8,7 +8,30 @@ export const amount = (v) => NF.format(Number(v || 0));
 export const currencySymbol = (cur) => { const c = cur || CURRENCY; return SYMBOL[c] || c; };
 export const money = (v, cur) => `${amount(v)} ${currencySymbol(cur)}`;
 
-export const date = (d, time = false) => d ? new Date(d).toLocaleString('az', time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }) : '—';
+const MONTHS_AZ = [
+  'yanvar',
+  'fevral',
+  'mart',
+  'aprel',
+  'may',
+  'iyun',
+  'iyul',
+  'avqust',
+  'sentyabr',
+  'oktyabr',
+  'noyabr',
+  'dekabr',
+];
+export function date(d, time = false) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return '—';
+  const base = `${dt.getDate()} ${MONTHS_AZ[dt.getMonth()]} ${dt.getFullYear()}`;
+  if (!time) return base;
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  return `${base}, ${hh}:${mm}`;
+}
 export const STATUS = { SUBMITTED: 'Göndərilib', ACCEPTED: 'Qəbul edilib', READY: 'Götürülməyə hazırdır', FULFILLED: 'Tamamlanıb', REJECTED: 'Rədd edilib', CANCELLED: 'Ləğv edilib', DISCONTINUED: 'İstehsaldan çıxarılıb' };
 export const COND = { NEW: 'Yeni', USED: 'İşlənmiş', REFURBISHED: 'Bərpa olunmuş', OEM_GENUINE: 'Orijinal (OEM)', AFTERMARKET: 'Analoq' };
 export const ENTRY = { CREDIT_SALE: 'Nisyə satış', PAYMENT: 'Ödəniş', ADJUSTMENT: 'Düzəliş', WRITE_OFF: 'Silinmə' };

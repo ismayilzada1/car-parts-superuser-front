@@ -33,7 +33,7 @@ export const realApi = {
   auth: {
     async login(phone_number, password) {
       const r = await http('/auth/login', { method: 'POST', body: { phone_number, password } });
-      setToken(r.access_token);
+      setToken(r.access_token, r.expires_in);
       return r; // { access_token, expires_in, user: { role, ... } }
     },
     refresh: () => refreshSession(),
@@ -41,7 +41,7 @@ export const realApi = {
     // The server revokes all sessions on password change and returns a brand-new session (token + cookie).
     async changePassword(current_password, new_password) {
       const r = await http('/auth/change-password', { method: 'POST', body: { current_password, new_password } });
-      setToken(r.access_token);
+      setToken(r.access_token, r.expires_in);
       return r;
     },
   },

@@ -77,7 +77,9 @@ export const mockApi = {
     async filters() {
       const makes = [...new Set(PARTS.map((p) => p.make))].map((m) => ({ name: m, slug: slug(m), models: [...new Set(PARTS.filter((p) => p.make === m).map((p) => p.model))].map((n) => ({ name: n, slug: slug(n) })) }));
       const categories = [...new Set(PARTS.map((p) => p.category))].map((c) => ({ name: c[0].toUpperCase() + c.slice(1), slug: c }));
-      return wait({ makes, categories });
+      const years = { min: Math.min(...PARTS.map((p) => p.year_from)), max: Math.max(...PARTS.map((p) => p.year_to)) };
+      const conditions = [...new Set(PARTS.map((p) => p.condition))];
+      return wait({ makes, categories, years, conditions });
     },
     async parts({ q = '', make, model, year, category, condition, in_stock, page = 1, pageSize = 12 } = {}) {
       authed(); const n = q.trim().toLowerCase().replace(/[\s-]/g, '');
