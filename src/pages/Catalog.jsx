@@ -34,6 +34,7 @@ import {
 } from '../lib.js';
 
 const PS = 12;
+const PAGE_SIZES = [12, 25, 50, 100];
 
 function AddModal({ part, branches, rows, onClose, onAdded }) {
   const { add } = useCart();
@@ -132,6 +133,8 @@ export default function Catalog() {
   const condition = sp.get('condition') || '';
   const mode = sp.get('mode') === 'all' ? 'all' : 'stock';
   const page = Math.max(1, +(sp.get('page') || 1));
+  const rawPs = +(sp.get('ps') || PS);
+  const ps = PAGE_SIZES.includes(rawPs) ? rawPs : PS;
 
   const [q, setQ] = useState(q0);
   useEffect(() => {
@@ -156,9 +159,9 @@ export default function Catalog() {
         condition: condition || undefined,
         in_stock: mode === 'stock' ? 'true' : undefined,
         page,
-        pageSize: PS,
+        pageSize: ps,
       }),
-    [q0, make, model, year, category, condition, mode, page]
+    [q0, make, model, year, category, condition, mode, page, ps]
   );
 
   const [avail, setAvail] = useState({});
@@ -227,7 +230,7 @@ export default function Catalog() {
   let rows = res.data?.data || [];
   if (mode === 'stock') rows = rows.filter((p) => !avail[p.id] || total(p) > 0);
   const count = res.data?.meta?.total ?? res.data?.meta?.totalCount ?? rows.length;
-  const pages = Math.max(1, Math.ceil(count / PS));
+  const pages = Math.max(1, Math.ceil(count / ps));
 
   // If user was on a high page number and results shrank below that page, snap back to last valid page
   useEffect(() => {
@@ -442,7 +445,7 @@ export default function Catalog() {
           </Empty>
         </div>
       ) : (
-        <div className="card tw cat">
+        <div className="card cat">
           {!rows.length ? (
             <Empty icon={CatalogIcon} title="Bu səhifədə stokda olan mal yoxdur">
               <p className="mut sm">
@@ -450,97 +453,100 @@ export default function Catalog() {
               </p>
             </Empty>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Brend</th>
-                  <th>Şəkil</th>
-                  <th>Ad</th>
-                  <th>Kod</th>
-                  {bs.map((b) => (
-                    <th key={b.id} className="c">
-                      {b.name}
-                    </th>
-                  ))}
-                  <th className="r">Qiymət ({getCurrency()})</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((p) => {
-                  const off = p.status === 'DISCONTINUED';
-                  const link = `/catalog/${p.slug || p.id}`;
-                  return (
-                    <tr key={p.id} className={off ? 'off' : ''}>
-                      <td data-label="Brend" className="brandc">
-                        {p.brand || p.make || '—'}
-                      </td>
-                      <td data-label="Şəkil">
-                        <Link to={link} className="thumb" aria-label={p.name}>
-                          {p.image_url ? (
-                            <img src={p.image_url} alt={p.name} loading="lazy" />
-                          ) : (
-                            <PartPlaceholderIcon size={20} />
+            <div className="cat-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Brend</th>
+                    <th>Şəkil</th>
+                    <th>Ad</th>
+                    <th>Kod</th>
+                    {bs.map((b) => (
+                      <th key={b.id} className="c">
+                        {b.name}
+                      </th>
+                    ))}
+                    <th className="r">Qiymət ({getCurrency()})</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((p) => {
+                    const off = p.status === 'DISCONTINUED';
+                    const link = `/catalog/${p.slug || p.id}`;
+                    return (
+                      <tr key={p.id} className={off ? 'off' : ''}>
+                        <td data-label="Brend" className="brandc">
+                          {p.brand || p.make || '—'}
+                        </td>
+                        <td data-label="Şəkil">
+                          <Link to={link} className="thumb" aria-label={p.name}>
+                            {p.image_url ? (
+                              <img src={p.image_url} alt={p.name} loading="lazy" />
+                            ) : (
+                              <PartPlaceholderIcon size={20} />
+                            )}
+                          </Link>
+                        </td>
+                        <td data-label="Ad">
+                          <Link to={link} className="pname">
+                            {p.name}
+                          </Link>
+                          {off && (
+                            <>
+                              {' '}
+                              <Badge status="DISCONTINUED" />
+                            </>
                           )}
-                        </Link>
-                      </td>
-                      <td data-label="Ad">
-                        <Link to={link} className="pname">
-                          {p.name}
-                        </Link>
-                        {off && (
-                          <>
-                            {' '}
-                            <Badge status="DISCONTINUED" />
-                          </>
-                        )}
-                      </td>
-                      <td data-label="Kod">
-                        <span className="code-tag">{p.oem_number || p.sku}</span>
-                      </td>
-                      {bs.map((b) => {
-                        const n = stockOf(p, b);
-                        return (
-                          <td
-                            key={b.id}
-                            data-label={b.name}
-                            className={`c num${n > 0 ? ' in-qty' : n ? '' : ' z'}`}
+                        </td>
+                        <td data-label="Kod">
+                          <span className="code-tag">{p.oem_number || p.sku}</span>
+                        </td>
+                        {bs.map((b) => {
+                          const n = stockOf(p, b);
+                          return (
+                            <td
+                              key={b.id}
+                              data-label={b.name}
+                              className={`c num${n > 0 ? ' in-qty' : n ? '' : ' z'}`}
+                            >
+                              {cell(n)}
+                            </td>
+                          );
+                        })}
+                        <td data-label="Qiymət" className="r pr">
+                          {amount(p.wholesale_price)} <small>{sym}</small>
+                        </td>
+                        <td data-label="" className="act">
+                          <button
+                            type="button"
+                            className="iconbtn"
+                            disabled={off}
+                            aria-label={`${p.name} — səbətə at`}
+                            title="Səbətə at"
+                            onClick={() => setPick(p)}
                           >
-                            {cell(n)}
-                          </td>
-                        );
-                      })}
-                      <td data-label="Qiymət" className="r pr">
-                        {amount(p.wholesale_price)} <small>{sym}</small>
-                      </td>
-                      <td data-label="" className="act">
-                        <button
-                          type="button"
-                          className="iconbtn"
-                          disabled={off}
-                          aria-label={`${p.name} — səbətə at`}
-                          title="Səbətə at"
-                          onClick={() => setPick(p)}
-                        >
-                          <CartPlusIcon size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            <CartPlusIcon size={17} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
 
           <Pagination
             page={page}
-            pageSize={PS}
+            pageSize={ps}
             total={count}
             noun="mal"
+            pageSizes={PAGE_SIZES}
             onPage={(next) => {
               upd({ page: next > 1 ? String(next) : '' });
-              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onPageSize={(nextPs) => upd({ ps: nextPs === PS ? '' : String(nextPs), page: '' })}
           />
         </div>
       )}

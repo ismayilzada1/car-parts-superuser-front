@@ -1081,6 +1081,20 @@ select.inl {
   overflow: hidden;
 }
 
+.cat-scroll {
+  max-height: 580px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.cat-scroll .table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-subtle);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
 .cat tr.off {
   opacity: 0.6;
 }

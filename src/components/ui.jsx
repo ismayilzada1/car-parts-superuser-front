@@ -111,7 +111,15 @@ function pageRange(cur, total) {
   return [1, '…', cur - 1, cur, cur + 1, '…', total];
 }
 
-export function Pagination({ page, pageSize, total, onPage, noun = 'qeyd' }) {
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPage,
+  pageSizes,
+  onPageSize,
+  noun = 'qeyd',
+}) {
   const pages = Math.max(1, Math.ceil((total || 0) / pageSize));
   const cur = Math.min(Math.max(1, page), pages);
   const from = total > 0 ? (cur - 1) * pageSize + 1 : 0;
@@ -130,6 +138,22 @@ export function Pagination({ page, pageSize, total, onPage, noun = 'qeyd' }) {
             <>0 {noun}</>
           )}
         </span>
+        {pageSizes && onPageSize && (
+          <label className="tf-size">
+            <span>Səhifədə:</span>
+            <select
+              value={pageSize}
+              aria-label="Səhifədə sətir sayı"
+              onChange={(e) => onPageSize(Number(e.target.value))}
+            >
+              {pageSizes.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {pages > 1 && (
