@@ -22,6 +22,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/me' && req.method === 'GET') return ok(res, { id: 'u1', role: 'SUPER_USER', phone_number: '+994501234567', full_name: 'Rashad Mammadov', email: null, branch_id: null, status: 'ACTIVE', last_login_at: null, profile: { shop_name: 'Mammadov Auto', address_line: '12 Nizami', city: 'Baku', region: null, country: 'Azerbaijan', tax_id: null, profile_completed_at: null }, default_currency: 'AZN', currency_symbol: '₼' });
   if (p === '/me' && req.method === 'PATCH') { const bad = Object.keys(body).filter((k) => !['full_name', 'email', 'shop_name', 'address_line', 'city', 'region', 'country', 'tax_id'].includes(k)); if (bad.length) return err(res, 422, 'VALIDATION_ERROR', 'Request validation failed', [{ field: '', message: `Unrecognized key(s): ${bad}` }]); if (body.email && !body.email.includes('@')) return err(res, 422, 'VALIDATION_ERROR', 'Request validation failed', [{ field: 'email', message: 'Invalid email' }]); return ok(res, { id: 'u1', role: 'SUPER_USER', phone_number: '+994501234567', full_name: body.full_name, email: body.email, status: 'ACTIVE', profile: { shop_name: body.shop_name }, default_currency: 'AZN' }); }
   if (p === '/me/debt') return ok(res, { super_user_id: 'u1', full_name: 'R', debt_balance: '410.00', last_payment_at: '2026-11-01T10:00:00.000Z', is_flagged_for_review: false, ledger_entries: [{ id: '7', entry_type: 'PAYMENT', direction: 'CREDIT', amount: '150.00', method: 'CASH', balance_before: '560.00', balance_after: '410.00', created_at: '2026-11-01T10:00:00.000Z', branch: { id: 'b', code: 'X', name: '8 Noyabr' }, ticket: { id: 't1', ticket_number: '8NOY-1', total_amount: '9.00' }, ticket_id: 't1', note: null }], meta: { total: 1, page: 1, pageSize: Number(url.searchParams.get('pageSize')) } });
+  if (p === '/me/dashboard') return ok(res, { currency: 'AZN', currency_symbol: '₼', profile_complete: true, financials: { debt_balance: '410.00', last_payment_at: '2026-11-01T10:00:00.000Z', last_payment_amount: '150.00', total_paid_30d: '150.00', is_flagged_for_review: false }, orders_summary: { active_count: 2, submitted_count: 1, accepted_count: 0, ready_count: 1, fulfilled_count: 3, cancelled_count: 0, fulfilled_30d_count: 2, fulfilled_30d_amount: '320.00', lifetime_fulfilled_amount: '890.00', wholesale_savings_total: '110.00' }, recent_tickets: [{ id: 't1', ticket_number: '8NOY-1', status: 'READY', source: 'ONLINE', currency: 'AZN', total_amount: '60.00', branch_name: '8 Noyabr', branch_code: '8NOY', items_count: 1, units_count: 2, created_at: '2026-11-01T10:00:00.000Z', ready_at: '2026-11-01T12:00:00.000Z' }], recent_ledger: [{ id: '7', entry_type: 'PAYMENT', direction: 'CREDIT', amount: '150.00', method: 'CASH', balance_after: '410.00', branch_name: '8 Noyabr', ticket_id: null, ticket_number: null, created_at: '2026-11-01T10:00:00.000Z' }], top_ordered_parts: [{ part_id: PART.id, slug: PART.slug, name: PART.name, sku: PART.sku, oem_number: PART.oem_number, wholesale_price: '30.00', in_stock: true, ordered_units: 6, orders_count: 2 }] });
   if (p === '/branches') return ok(res, { data: [BRANCH] });
   if (p === '/catalog/filters') return ok(res, { categories: [{ id: 'c1', name: 'Qranat col', slug: 'qranat-col' }], makes: [{ id: 'k1', name: 'Kia', slug: 'kia', models: [{ id: 'm1', name: 'Picanto', slug: 'picanto' }] }], years: { min: 2000, max: 2026 }, conditions: ['NEW'] });
   if (p === '/catalog/parts') return ok(res, { data: [PART], meta: { total: 4339, page: 1, pageSize: 12, _q: Object.fromEntries(url.searchParams) } });
@@ -104,10 +105,15 @@ test('tickets: create is idempotent per key, list/get/updateItems/cancel/receipt
   await assert.rejects(api.tickets.get('nope'), (e) => e.status === 404);
 });
 
-test('debt: ledger is normalised for the UI', async () => {
+test('debt & dashboard: ledger and dashboard KPIs are normalised for the UI', async () => {
   const d = await api.me.debt({ page: 1, pageSize: 20 });
   assert.equal(d.debt_balance, 410); assert.equal(d.currency, 'AZN'); assert.equal(d.meta.pageSize, 20);
   assert.deepEqual([d.ledger[0].amount, d.ledger[0].balance_after, d.ledger[0].branch_name, d.ledger[0].ticket_number], [150, 410, '8 Noyabr', '8NOY-1']);
+  const dash = await api.me.dashboard();
+  assert.equal(dash.financials.debt_balance, 410);
+  assert.equal(dash.orders_summary.ready_count, 1);
+  assert.equal(dash.orders_summary.wholesale_savings_total, 110);
+  assert.equal(dash.top_ordered_parts[0].wholesale_price, 30);
 });
 
 test('change password: wrong current password -> INVALID_CREDENTIALS (no refresh loop); success adopts the new token', async () => {

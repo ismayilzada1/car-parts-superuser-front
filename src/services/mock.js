@@ -70,6 +70,73 @@ export const mockApi = {
   me: {
     async get() { authed(); return wait(ME); },
     async update(b) { authed(); ME = { ...ME, ...b }; return wait(ME); },
+    async dashboard() {
+      authed();
+      const byStatus = (st) => TICKETS.filter((t) => t.status === st);
+      const fulfilled = byStatus('FULFILLED');
+      const fulfilledSum = +fulfilled.reduce((s, t) => s + t.total_amount, 0).toFixed(2);
+      const paid30d = +LEDGER.filter((e) => e.entry_type === 'PAYMENT').reduce((s, e) => s + e.amount, 0).toFixed(2);
+      return wait({
+        currency: 'AZN',
+        profile_complete: Boolean(ME.shop_name),
+        financials: {
+          debt_balance: 410,
+          last_payment_at: LEDGER[0].created_at,
+          last_payment_amount: LEDGER[0].amount,
+          total_paid_30d: paid30d,
+          is_flagged_for_review: false,
+        },
+        orders_summary: {
+          active_count: byStatus('SUBMITTED').length + byStatus('ACCEPTED').length + byStatus('READY').length,
+          submitted_count: byStatus('SUBMITTED').length,
+          accepted_count: byStatus('ACCEPTED').length,
+          ready_count: byStatus('READY').length,
+          fulfilled_count: fulfilled.length,
+          cancelled_count: byStatus('CANCELLED').length + byStatus('REJECTED').length,
+          fulfilled_30d_count: fulfilled.length,
+          fulfilled_30d_amount: fulfilledSum,
+          lifetime_fulfilled_amount: fulfilledSum,
+          wholesale_savings_total: 64.5,
+        },
+        recent_tickets: TICKETS.slice(0, 5).map((t) => ({
+          id: t.id,
+          ticket_number: t.ticket_number,
+          status: t.status,
+          source: 'ONLINE',
+          currency: t.currency,
+          total_amount: t.total_amount,
+          branch_name: t.branch_name,
+          branch_code: t.branch_id.toUpperCase(),
+          items_count: t.items.length,
+          units_count: t.items.reduce((s, i) => s + i.quantity, 0),
+          created_at: t.created_at,
+          ready_at: t.ready_at,
+        })),
+        recent_ledger: LEDGER.slice(0, 4).map((e) => ({
+          id: String(e.id),
+          entry_type: e.entry_type,
+          direction: e.direction,
+          amount: e.amount,
+          method: e.method,
+          balance_after: e.balance_after,
+          branch_name: e.branch_name,
+          ticket_id: e.ticket_id ?? null,
+          ticket_number: e.ticket_number ?? null,
+          created_at: e.created_at,
+        })),
+        top_ordered_parts: PARTS.slice(0, 4).map((p, idx) => ({
+          part_id: p.id,
+          slug: p.slug,
+          name: p.name,
+          sku: p.sku,
+          oem_number: p.oem_number,
+          wholesale_price: p.wholesale_price,
+          in_stock: true,
+          ordered_units: 12 - idx * 2,
+          orders_count: 2,
+        })),
+      });
+    },
     async debt({ page = 1, pageSize = 25, entry_type } = {}) { authed(); const r = LEDGER.filter((e) => !entry_type || e.entry_type === entry_type); return wait({ debt_balance: 410, currency: 'AZN', last_payment_at: LEDGER[0].created_at, ledger: r.slice((page - 1) * pageSize, page * pageSize), meta: { total: r.length, page, pageSize } }); },
   },
   branches: { async list() { authed(); return wait(BR); } },
