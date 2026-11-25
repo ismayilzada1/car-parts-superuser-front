@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../services/index.js';
-import { useAsync, Spinner, ErrorBox, Empty, Badge, Modal, Alert } from '../components/ui.jsx';
+import {
+  useAsync,
+  Spinner,
+  ErrorBox,
+  Empty,
+  Badge,
+  Modal,
+  Alert,
+  BranchSchedule,
+} from '../components/ui.jsx';
 import {
   OrdersIcon,
   ArrowLeftIcon,
@@ -12,12 +21,10 @@ import {
   BuildingIcon,
   MapPinIcon,
   PhoneIcon,
-  ClockIcon,
 } from '../components/icons.jsx';
 import {
   money,
   date,
-  hours,
   errText,
   fmtPhone,
   STATUS,
@@ -381,12 +388,7 @@ export function TicketDetail() {
                     <span>{fmtPhone(b.phone_number)}</span>
                   </div>
                 )}
-                {b.opening_hours && (
-                  <div className="bm-row">
-                    <ClockIcon size={15} />
-                    <span>{hours(b.opening_hours)}</span>
-                  </div>
-                )}
+                {b.opening_hours && <BranchSchedule openingHours={b.opening_hours} />}
               </div>
             </section>
           )}

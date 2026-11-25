@@ -1644,6 +1644,12 @@ select.inl {
   margin-top: 2px;
 }
 
+.bm-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .sum {
   display: flex;
   justify-content: space-between;

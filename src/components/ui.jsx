@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { STATUS, errText } from '../lib.js';
+import { STATUS, errText, scheduleRows } from '../lib.js';
 import {
   AlertCircleIcon,
   CheckCircleIcon,
@@ -7,6 +7,7 @@ import {
   CartIcon,
   SearchIcon,
   PhoneIcon,
+  ClockIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
 } from './icons.jsx';
@@ -52,6 +53,24 @@ export const Badge = ({ status }) => (
     {STATUS[status] || status}
   </span>
 );
+
+export function BranchSchedule({ openingHours }) {
+  const rows = scheduleRows(openingHours);
+  if (!rows.length) return null;
+
+  return (
+    <div className="bm-row">
+      <ClockIcon size={15} />
+      <div className="bm-hours">
+        {rows.map((r, i) => (
+          <div key={i}>
+            {r.days}: {r.time}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export const Alert = ({ kind = 'ok', children }) => {
   if (!children) return null;

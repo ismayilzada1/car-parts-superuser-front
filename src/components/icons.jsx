@@ -144,6 +144,15 @@ export const ClockIcon = mk(
   </>
 );
 
+export const CalendarIcon = mk(
+  <>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+  </>
+);
+
 export const BuildingIcon = mk(
   <>
     <rect x="4" y="3" width="16" height="18" rx="1.5" />

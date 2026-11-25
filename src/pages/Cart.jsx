@@ -2,18 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, uuid } from '../services/index.js';
 import { useCart } from '../context/CartContext.jsx';
-import { Spinner, Empty, Alert, ErrorBox } from '../components/ui.jsx';
+import { Spinner, Empty, Alert, ErrorBox, BranchSchedule } from '../components/ui.jsx';
 import {
   CartIcon,
   TrashIcon,
   BuildingIcon,
   MapPinIcon,
   PhoneIcon,
-  ClockIcon,
+  CalendarIcon,
   CheckCircleIcon,
   AlertCircleIcon,
 } from '../components/icons.jsx';
-import { money, hours, errText, fmtPhone, MAX_LINES, MAX_QTY } from '../lib.js';
+import { money, date, errText, fmtPhone, MAX_LINES, MAX_QTY } from '../lib.js';
 
 export default function Cart() {
   const { items, setQty, remove, clear, countFor } = useCart();
@@ -240,12 +240,7 @@ export default function Cart() {
                     <span>{fmtPhone(br.phone_number)}</span>
                   </div>
                 )}
-                {br.opening_hours && (
-                  <div className="bm-row">
-                    <ClockIcon size={15} />
-                    <span>{hours(br.opening_hours)}</span>
-                  </div>
-                )}
+                {br.opening_hours && <BranchSchedule openingHours={br.opening_hours} />}
                 <div className="bm-row">
                   {short.length ? (
                     <>
