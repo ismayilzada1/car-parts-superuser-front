@@ -10,9 +10,29 @@ import {
   ClockIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  EyeIcon,
+  EyeOffIcon,
 } from './icons.jsx';
 
 export { CartIcon, SearchIcon, PhoneIcon };
+
+export function PasswordInput(props) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw-wrap">
+      <input {...props} type={show ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="pw-toggle"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
+        title={show ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
+      >
+        {show ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+      </button>
+    </div>
+  );
+}
 
 export const Spinner = ({ label = 'Yüklənir…' }) => (
   <div className="state">

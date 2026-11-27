@@ -35,7 +35,7 @@ export default function Debt() {
               <LedgerIcon size={17} />
             </span>
           </div>
-          <p className="big">{money(d.debt_balance, d.currency)}</p>
+          <p className="big debt-ink">{money(d.debt_balance, d.currency)}</p>
         </section>
 
         <section className="card">
@@ -121,12 +121,12 @@ export default function Debt() {
                       </td>
                       <td
                         data-label="Məbləğ"
-                        className={`r pr ${r.direction === 'CREDIT' ? 'okc' : 'warn'}`}
+                        className={`r pr ${r.direction === 'CREDIT' ? 'okc' : 'debt-ink'}`}
                       >
                         {r.direction === 'CREDIT' ? '−' : '+'}
                         {money(r.amount, d.currency)}
                       </td>
-                      <td data-label="Qalıq borc" className="r pr">
+                      <td data-label="Qalıq borc" className="r pr debt-ink">
                         {money(r.balance_after, d.currency)}
                       </td>
                     </tr>

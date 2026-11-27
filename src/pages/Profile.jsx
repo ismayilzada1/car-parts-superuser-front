@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Alert } from '../components/ui.jsx';
+import { Alert, PasswordInput } from '../components/ui.jsx';
 import { LogoutIcon, LockIcon } from '../components/icons.jsx';
 import { errText } from '../lib.js';
 
@@ -169,8 +169,7 @@ export default function Profile() {
 
           <label>
             Cari şifrə
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
               value={pw.cur}
               onChange={(e) => setPw({ ...pw, cur: e.target.value })}
@@ -180,8 +179,7 @@ export default function Profile() {
 
           <label>
             Yeni şifrə
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               minLength={PW_MIN}
               maxLength="128"
@@ -193,8 +191,7 @@ export default function Profile() {
 
           <label>
             Yeni şifrəni təkrarlayın
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               value={pw.c}
               onChange={(e) => setPw({ ...pw, c: e.target.value })}

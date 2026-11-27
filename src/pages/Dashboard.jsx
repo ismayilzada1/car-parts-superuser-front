@@ -107,7 +107,7 @@ export default function Dashboard() {
                     <LedgerIcon size={17} />
                   </span>
                 </div>
-                <p className={`big${fin.debt_balance > 0 ? ' warn-ink' : ''}`}>
+                <p className="big debt-ink">
                   {money(fin.debt_balance, cur)}
                 </p>
                 <p className="mut sm">
@@ -299,11 +299,13 @@ export default function Dashboard() {
                             </span>
                           </div>
                           <div className="list-right dash-ledger-amt">
-                            <strong className={`mono ${isCredit ? 'okc' : 'warn'}`}>
+                            <strong className={`mono ${isCredit ? 'okc' : 'debt-ink'}`}>
                               {isCredit ? '−' : '+'}
                               {money(e.amount, cur)}
                             </strong>
-                            <span className="mut sm mono">Qalıq: {money(e.balance_after, cur)}</span>
+                            <span className="mut sm mono">
+                              Qalıq: <b className="debt-ink">{money(e.balance_after, cur)}</b>
+                            </span>
                           </div>
                         </li>
                       );

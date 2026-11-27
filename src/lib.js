@@ -239,6 +239,8 @@ const ERR = {
   TOKEN_EXPIRED: 'Sessiya başa çatıb. Yenidən daxil olun.',
   INVALID_CREDENTIALS: 'Telefon nömrəsi və ya şifrə yanlışdır.',
   INVALID_PASSWORD: 'Cari şifrə yanlışdır.',
+  FORBIDDEN: 'Bu əməliyyat yalnız topdansatış müştəri (Super User) hesabı üçündür. Yenidən daxil olun.',
+  WRONG_ROLE: 'Bu portal yalnız topdansatış müştəriləri üçündür.',
   ACCOUNT_SUSPENDED: 'Bu hesab blok olunub. Zəhmət olmasa Elxan Avto ilə əlaqə saxlayın.',
   NOT_FOUND: 'Məlumat tapılmadı.',
   INSUFFICIENT_STOCK: 'Anbarda kifayət qədər mal yoxdur.',

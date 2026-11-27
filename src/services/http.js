@@ -8,20 +8,49 @@
 export const ORIGIN = import.meta.env.VITE_API_BASE || '';
 const BASE = ORIGIN + '/api/v1';
 const STORAGE_KEY = 'elxan_auth_token';
+const REQUIRED_ROLE = 'SUPER_USER';
 
 let token = null;
 let tokenExp = 0;
 let refreshTimer = null;
 let onAuthLost = () => {};
 
+export function getJwtPayload(jwt) {
+  if (typeof jwt !== 'string') return null;
+  const parts = jwt.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? b64 + '='.repeat(4 - (b64.length % 4)) : b64;
+    const json =
+      typeof globalThis.atob === 'function'
+        ? globalThis.atob(pad)
+        : Buffer.from(pad, 'base64').toString('utf8');
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+export function isWrongRole(jwt, userObj) {
+  const role = userObj?.role || getJwtPayload(jwt)?.role;
+  return Boolean(role && role !== REQUIRED_ROLE);
+}
+
 function loadStoredToken() {
   try {
     const raw = globalThis.sessionStorage?.getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    if (parsed?.token && (!parsed.exp || parsed.exp > Date.now() + 5000)) {
+    const payload = getJwtPayload(parsed?.token);
+    const exp = parsed?.exp || (payload?.exp ? payload.exp * 1000 : 0);
+    if (
+      parsed?.token &&
+      !isWrongRole(parsed.token) &&
+      (!exp || exp > Date.now() + 5000)
+    ) {
       token = parsed.token;
-      tokenExp = parsed.exp || 0;
+      tokenExp = exp;
     } else {
       globalThis.sessionStorage?.removeItem(STORAGE_KEY);
     }
@@ -37,7 +66,6 @@ function scheduleProactiveRefresh() {
     refreshTimer = null;
   }
   if (typeof window === 'undefined' || !token || !tokenExp) return;
-  // Refresh 60 seconds before expiry (minimum 15s delay)
   const delay = Math.max(15000, tokenExp - Date.now() - 60000);
   refreshTimer = setTimeout(() => {
     if (token && document.visibilityState !== 'hidden') {
@@ -47,8 +75,18 @@ function scheduleProactiveRefresh() {
 }
 
 export function setToken(t, expiresInSec) {
+  if (t && isWrongRole(t)) {
+    t = null;
+  }
   token = t || null;
-  tokenExp = t && expiresInSec ? Date.now() + Number(expiresInSec) * 1000 : 0;
+  const payload = getJwtPayload(token);
+  tokenExp = token
+    ? expiresInSec
+      ? Date.now() + Number(expiresInSec) * 1000
+      : payload?.exp
+        ? payload.exp * 1000
+        : 0
+    : 0;
   try {
     if (token) {
       globalThis.sessionStorage?.setItem(STORAGE_KEY, JSON.stringify({ token, exp: tokenExp }));
@@ -61,8 +99,11 @@ export function setToken(t, expiresInSec) {
   scheduleProactiveRefresh();
 }
 
-export const hasStoredToken = () => Boolean(token && (!tokenExp || tokenExp > Date.now() + 5000));
-export const setAuthLostHandler = (f) => { onAuthLost = f; };
+export const hasStoredToken = () =>
+  Boolean(token && !isWrongRole(token) && (!tokenExp || tokenExp > Date.now() + 5000));
+export const setAuthLostHandler = (f) => {
+  onAuthLost = f;
+};
 
 export class ApiError extends Error {
   constructor(status, code, message, details) {
@@ -88,7 +129,9 @@ async function raw(path, { method = 'GET', body, headers = {} } = {}) {
       credentials: 'include',
       headers: {
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token && path !== '/auth/login' && path !== '/auth/refresh'
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -129,6 +172,18 @@ const withLock = (fn) =>
 export function refreshSession() {
   inflight ??= withLock(async () => {
     const r = await raw('/auth/refresh', { method: 'POST' });
+    // If another localhost port (Admin/Staff panel) overwrote the shared refresh cookie with a non-SUPER_USER session:
+    if (isWrongRole(r?.access_token, r?.user)) {
+      if (!hasStoredToken()) {
+        setToken(null);
+        onAuthLost();
+      }
+      throw new ApiError(
+        403,
+        'WRONG_ROLE',
+        'Bu portal yalnız topdansatış müştəriləri üçündür. Zəhmət olmasa yenidən daxil olun.'
+      );
+    }
     setToken(r.access_token, r.expires_in);
     return r;
   }).finally(() => {
@@ -145,6 +200,20 @@ export async function http(path, opts, retry = true) {
   try {
     return await raw(path, opts);
   } catch (e) {
+    const isRoleForbidden =
+      e.status === 403 &&
+      (e.code === 'FORBIDDEN' ||
+        e.code === 'INSUFFICIENT_ROLE' ||
+        /role cannot perform/i.test(e.message || ''));
+
+    if (isRoleForbidden && !NO_REFRESH_PATHS.has(path)) {
+      // The active token belongs to a non-SUPER_USER (e.g. Admin/Staff cookie conflict on localhost).
+      // Clear the invalid token and log out to /login so the user can sign in as SUPER_USER.
+      setToken(null);
+      onAuthLost();
+      throw e;
+    }
+
     if (e.status === 401 && retry && RETRY_CODES.has(e.code) && !NO_REFRESH_PATHS.has(path)) {
       if (token === used || !token) {
         try {

@@ -32,6 +32,7 @@ const normMe = (r) => { setCurrency(r.default_currency); return { ...r, ...(r.pr
 export const realApi = {
   auth: {
     async login(phone_number, password) {
+      setToken(null);
       const r = await http('/auth/login', { method: 'POST', body: { phone_number, password } });
       setToken(r.access_token, r.expires_in);
       return r; // { access_token, expires_in, user: { role, ... } }

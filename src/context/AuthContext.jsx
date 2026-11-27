@@ -1,8 +1,19 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, USE_MOCK, setAuthLostHandler, hasStoredToken } from '../services/index.js';
+import { setToken } from '../services/http.js';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
+
+function ensureSuperUser(me) {
+  if (me?.role && me.role !== 'SUPER_USER') {
+    setToken(null);
+    throw Object.assign(new Error('Bu portal yalnız topdansatış müştəriləri üçündür.'), {
+      code: 'WRONG_ROLE',
+    });
+  }
+  return me;
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -13,16 +24,22 @@ export function AuthProvider({ children }) {
     setAuthLostHandler(clear);
     localStorage.removeItem('cart');
 
-    // If a valid short-lived access token already exists in sessionStorage (e.g. F5 reload or HMR),
+    // If a valid SUPER_USER access token already exists in sessionStorage (e.g. F5 reload or HMR),
     // fetch /me directly instead of rotating the single-use refresh token on every reload.
     const restore =
       !USE_MOCK && hasStoredToken()
-        ? api.me.get().catch(() => api.auth.refresh().then(() => api.me.get()))
-        : api.auth.refresh().then(() => api.me.get());
+        ? api.me
+            .get()
+            .then(ensureSuperUser)
+            .catch(() => api.auth.refresh().then(() => api.me.get()).then(ensureSuperUser))
+        : api.auth.refresh().then(() => api.me.get()).then(ensureSuperUser);
 
     restore
       .then(setUser)
-      .catch(() => {})
+      .catch(() => {
+        setToken(null);
+        setUser(null);
+      })
       .finally(() => setBooting(false));
   }, [clear]);
 
@@ -34,7 +51,8 @@ export function AuthProvider({ children }) {
         code: 'WRONG_ROLE',
       });
     }
-    setUser(await api.me.get());
+    const me = ensureSuperUser(await api.me.get());
+    setUser(me);
   }
 
   async function logout() {
@@ -44,6 +62,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore logout network errors
     }
+    setToken(null);
     setUser(null);
   }
 

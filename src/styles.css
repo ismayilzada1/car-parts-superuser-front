@@ -148,6 +148,15 @@ a:hover {
   color: var(--green);
 }
 
+.debt-ink,
+.warn-ink,
+.big.debt-ink,
+.big.warn-ink,
+.pr.debt-ink,
+.debt-pill b {
+  color: var(--brand) !important;
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -669,6 +678,44 @@ select:disabled {
 input[type='radio'] {
   width: auto;
   margin: 0;
+}
+
+.pw-wrap {
+  position: relative;
+  margin-top: 5px;
+}
+
+.pw-wrap input {
+  margin-top: 0;
+  padding-right: 38px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--mut);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pw-toggle:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.pw-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 
 .qty {
@@ -1225,7 +1272,7 @@ select.inl {
 }
 
 .debt-pill b {
-  color: var(--ink);
+  color: var(--brand);
   font-variant-numeric: tabular-nums;
 }
 

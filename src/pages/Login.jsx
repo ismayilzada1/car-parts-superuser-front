@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Alert } from '../components/ui.jsx';
+import { Alert, PasswordInput } from '../components/ui.jsx';
 import { CheckCircleIcon } from '../components/icons.jsx';
 import { isE164 } from '../lib.js';
 import { USE_MOCK } from '../services/index.js';
@@ -97,8 +97,7 @@ export default function Login() {
 
           <label>
             Şifrə
-            <input
-              type="password"
+            <PasswordInput
               value={pw}
               onChange={(e) => setPw(e.target.value)}
               placeholder="••••••••"

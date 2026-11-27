@@ -338,7 +338,7 @@ export function TicketDetail() {
               <span>Götürərkən ödənilib</span>
               <b>{money(t.amount_paid, t.currency)}</b>
               <span>Borcunuza əlavə olunub</span>
-              <b>{money(t.amount_on_credit, t.currency)}</b>
+              <b className="debt-ink">{money(t.amount_on_credit, t.currency)}</b>
               {Number(t.refund_due) > 0 && (
                 <>
                   <span>Qaytarılmalı məbləğ</span>
@@ -584,7 +584,7 @@ export function Receipt() {
             <span>Ödənilib</span>
             <b>{money(t.amount_paid, t.currency)}</b>
             <span>Nisyə</span>
-            <b>{money(t.amount_on_credit, t.currency)}</b>
+            <b className="debt-ink">{money(t.amount_on_credit, t.currency)}</b>
           </div>
         )}
       </article>

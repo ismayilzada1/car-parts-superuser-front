@@ -305,7 +305,9 @@ export default function Catalog() {
           <Link to="/debt" className="debt-pill">
             <LedgerIcon size={15} />
             <span>Borc:</span>
-            <b>{debt.data ? money(debt.data.debt_balance, debt.data.currency) : '…'}</b>
+            <b className="debt-ink">
+              {debt.data ? money(debt.data.debt_balance, debt.data.currency) : '…'}
+            </b>
           </Link>
         </div>
       </form>
