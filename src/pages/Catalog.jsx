@@ -517,6 +517,42 @@ export default function Catalog() {
                               </span>
                             )}
                           </div>
+                          {(() => {
+                            const fits = p.fitments || [];
+                            if (fits.length > 0) {
+                              const fmt = (f) => {
+                                const car = [f.make, f.model].filter(Boolean).join(' ');
+                                const yrs =
+                                  f.year_from && f.year_to
+                                    ? f.year_from === f.year_to
+                                      ? `${f.year_from}`
+                                      : `${f.year_from}–${f.year_to}`
+                                    : '';
+                                return [car, yrs].filter(Boolean).join(' · ');
+                              };
+                              const firstLabel = fmt(fits[0]);
+                              if (!firstLabel) return null;
+                              return (
+                                <div
+                                  className="pfit-sub"
+                                  title={fits.map(fmt).filter(Boolean).join(', ')}
+                                >
+                                  <span>{firstLabel}</span>
+                                  {fits.length > 1 && (
+                                    <span className="pfit-more">+{fits.length - 1}</span>
+                                  )}
+                                </div>
+                              );
+                            }
+                            if (p.make || p.model) {
+                              return (
+                                <div className="pfit-sub">
+                                  <span>{[p.make, p.model].filter(Boolean).join(' ')}</span>
+                                </div>
+                              );
+                            }
+                            return null;
+                          })()}
                           {off && (
                             <div style={{ marginTop: 4 }}>
                               <Badge status="DISCONTINUED" />

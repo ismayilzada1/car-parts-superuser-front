@@ -1348,6 +1348,27 @@ select.inl {
   gap: 8px;
 }
 
+.pfit-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.pfit-more {
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 .alt-oem-corner-badge {
   display: inline-flex;
   align-items: center;
