@@ -149,8 +149,30 @@ export const mockApi = {
       return wait({ makes, categories, years, conditions });
     },
     async parts({ q = '', make, model, year, category, condition, in_stock, page = 1, pageSize = 12 } = {}) {
-      authed(); const n = q.trim().toLowerCase().replace(/[\s-]/g, '');
-      let r = PARTS.filter((p) => (!n || [p.name, p.oem_number, p.sku, p.brand].some((s) => s.toLowerCase().replace(/[\s-]/g, '').includes(n))) && (!make || slug(p.make) === make) && (!model || slug(p.model) === model) && (!category || p.category === category) && (!condition || p.condition === condition) && (!year || (+year >= p.year_from && +year <= p.year_to)) && (!in_stock || avail(p.id).some((a) => a.available_quantity > 0)));
+      authed();
+      const n = q.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const baseFiltered = PARTS.filter((p) => (!make || slug(p.make) === make) && (!model || slug(p.model) === model) && (!category || p.category === category) && (!condition || p.condition === condition) && (!year || (+year >= p.year_from && +year <= p.year_to)) && (!in_stock || avail(p.id).some((a) => a.available_quantity > 0)));
+      let r = baseFiltered;
+      if (n) {
+        const direct = [];
+        const alt = [];
+        for (const p of baseFiltered) {
+          const isDirect = [p.name, p.oem_number, p.sku, p.brand].some((s) =>
+            String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(n)
+          );
+          if (isDirect) {
+            direct.push({ ...p, is_alt_oem_match: false, matched_alt_oem: null });
+          } else {
+            const hit = (p.alt_part_numbers || []).find((c) =>
+              String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(n)
+            );
+            if (hit) {
+              alt.push({ ...p, is_alt_oem_match: true, matched_alt_oem: hit });
+            }
+          }
+        }
+        r = [...direct, ...alt];
+      }
       return wait({ data: r.slice((page - 1) * pageSize, page * pageSize), meta: { total: r.length } });
     },
     async part(id) { authed(); const p = PARTS.find((x) => x.slug === id || x.id === id); if (!p) throw new ApiError(404, 'NOT_FOUND', 'Mal tapılmadı'); return wait(p); },

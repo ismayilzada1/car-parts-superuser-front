@@ -13,8 +13,8 @@ import {
 } from './icons.jsx';
 
 const NAV = [
-  ['/', 'Ana səhifə', DashboardIcon],
   ['/catalog', 'Kataloq', CatalogIcon],
+  ['/analytics', 'Analitika', DashboardIcon],
   ['/cart', 'Səbət', CartIcon],
   ['/tickets', 'Sifarişlər', OrdersIcon],
   ['/debt', 'Borc', LedgerIcon],

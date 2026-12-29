@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../services/index.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useAsync, Spinner, ErrorBox, Badge, Alert } from '../components/ui.jsx';
@@ -14,6 +14,8 @@ import { money, COND } from '../lib.js';
 
 function Detail({ p }) {
   const { add } = useCart();
+  const location = useLocation();
+  const matchedAltOem = location.state?.matchedAltOem || null;
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [branch, setBranch] = useState('');
@@ -41,7 +43,10 @@ function Detail({ p }) {
           )}
         </div>
 
-        <div className="card">
+        <div className={`card detail-main-card${matchedAltOem ? ' alt-oem-detail-card' : ''}`}>
+          {matchedAltOem && (
+            <span className="alt-oem-detail-corner">Fərqli OEM · Eyni detal</span>
+          )}
           <div className="row" style={{ marginBottom: 8 }}>
             <span className="chip">{COND[p.condition] || p.condition}</span>
             {off && <Badge status="DISCONTINUED" />}
@@ -51,6 +56,13 @@ function Detail({ p }) {
           <p className="mut sm" style={{ marginTop: 4 }}>
             {[p.brand, p.category_name].filter(Boolean).join(' · ')}
           </p>
+
+          {matchedAltOem && (
+            <div className="alt-oem-detail-note">
+              Axtarılan OEM: <strong className="mono">{matchedAltOem}</strong> — bu detalın əsas
+              OEM kodu <strong className="mono">{p.oem_number}</strong> olsa da, eyni detaldır.
+            </div>
+          )}
 
           <p className="price lg">
             {money(p.wholesale_price)}
@@ -127,8 +139,25 @@ function Detail({ p }) {
             </div>
             {p.alt_part_numbers?.length > 0 && (
               <div className="dl-row">
-                <dt>Alternativ kodlar</dt>
-                <dd className="mono">{p.alt_part_numbers.join(', ')}</dd>
+                <dt>Uyğun / Alternativ OEM</dt>
+                <dd>
+                  <div className="alt-oem-tag-list">
+                    {p.alt_part_numbers.map((code) => (
+                      <span
+                        key={code}
+                        className={`code-tag${
+                          matchedAltOem &&
+                          code.toUpperCase().replace(/[^A-Z0-9]/g, '') ===
+                            matchedAltOem.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                            ? ' alt-oem-tag-hit'
+                            : ''
+                        }`}
+                      >
+                        {code}
+                      </span>
+                    ))}
+                  </div>
+                </dd>
               </div>
             )}
             {(p.fitments || []).map((f, i) => (

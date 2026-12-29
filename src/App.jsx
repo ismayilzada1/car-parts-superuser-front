@@ -20,11 +20,12 @@ export default function App() {
   const { user } = useAuth();
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/login" element={user ? <Navigate to="/catalog" replace /> : <Login />} />
       <Route element={<Protected><Layout /></Protected>}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<Navigate to="/catalog" replace />} />
         <Route path="catalog" element={<Catalog />} />
         <Route path="catalog/:slug" element={<PartDetail />} />
+        <Route path="analytics" element={<Dashboard />} />
         <Route path="cart" element={<Cart />} />
         <Route path="tickets" element={<Tickets />} />
         <Route path="tickets/:id" element={<TicketDetail />} />
@@ -32,7 +33,7 @@ export default function App() {
         <Route path="debt" element={<Debt />} />
         <Route path="profile" element={<Profile />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/catalog" replace />} />
     </Routes>
   );
 }

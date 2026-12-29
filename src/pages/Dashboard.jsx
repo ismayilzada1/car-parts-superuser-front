@@ -97,7 +97,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* 4 Core B2B KPI Cards */}
+          {/* 3 Core B2B KPI Cards */}
           <div className="dash-kpis">
             <section className="card kpi-card">
               <div>
@@ -173,25 +173,6 @@ export default function Dashboard() {
                 <span className="mut sm">
                   Son 30 gündə ödənilən: <b>{money(fin.total_paid_30d, cur)}</b>
                 </span>
-              </div>
-            </section>
-
-            <section className="card kpi-card">
-              <div>
-                <div className="kpi-top">
-                  <span className="kpi-lbl">Topdansatış qənaəti</span>
-                  <span className="kpi-ico ok-ico">
-                    <CheckCircleIcon size={17} />
-                  </span>
-                </div>
-                <p className="big okc">{money(ord.wholesale_savings_total, cur)}</p>
-                <p className="mut sm">Pərakəndə qiymətlərlə müqayisədə ümumi tərəfdaş qazancınız</p>
-              </div>
-              <div className="kpi-foot">
-                <Link className="link-inline" to="/catalog">
-                  <span>Topdansatış kataloqu</span>
-                  <ArrowRightIcon />
-                </Link>
               </div>
             </section>
           </div>

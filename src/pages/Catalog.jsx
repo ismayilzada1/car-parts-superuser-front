@@ -475,14 +475,23 @@ export default function Catalog() {
                 <tbody>
                   {rows.map((p) => {
                     const off = p.status === 'DISCONTINUED';
+                    const isAltOem = Boolean(p.is_alt_oem_match);
                     const link = `/catalog/${p.slug || p.id}`;
+                    const linkState = isAltOem
+                      ? { matchedAltOem: p.matched_alt_oem || q0 }
+                      : undefined;
                     return (
-                      <tr key={p.id} className={off ? 'off' : ''}>
+                      <tr
+                        key={p.id}
+                        className={[off ? 'off' : '', isAltOem ? 'alt-oem-row' : '']
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
                         <td data-label="Brend" className="brandc">
                           {p.brand || p.make || '—'}
                         </td>
                         <td data-label="Şəkil">
-                          <Link to={link} className="thumb" aria-label={p.name}>
+                          <Link to={link} state={linkState} className="thumb" aria-label={p.name}>
                             {p.image_url ? (
                               <img src={p.image_url} alt={p.name} loading="lazy" />
                             ) : (
@@ -490,19 +499,39 @@ export default function Catalog() {
                             )}
                           </Link>
                         </td>
-                        <td data-label="Ad">
-                          <Link to={link} className="pname">
-                            {p.name}
-                          </Link>
+                        <td data-label="Ad" className="pname-cell">
+                          <div className="pname-head">
+                            <Link to={link} state={linkState} className="pname">
+                              {p.name}
+                            </Link>
+                            {isAltOem && (
+                              <span
+                                className="alt-oem-corner-badge"
+                                title={
+                                  p.matched_alt_oem
+                                    ? `Uyğun OEM: ${p.matched_alt_oem} (Əsas OEM: ${p.oem_number})`
+                                    : 'Fərqli OEM, lakin eyni detaldır'
+                                }
+                              >
+                                Fərqli OEM · Eyni detal
+                              </span>
+                            )}
+                          </div>
                           {off && (
-                            <>
-                              {' '}
+                            <div style={{ marginTop: 4 }}>
                               <Badge status="DISCONTINUED" />
-                            </>
+                            </div>
                           )}
                         </td>
                         <td data-label="Kod">
-                          <span className="code-tag">{p.oem_number || p.sku}</span>
+                          <div className="code-stack">
+                            <span className="code-tag">{p.oem_number || p.sku}</span>
+                            {isAltOem && p.matched_alt_oem && (
+                              <span className="alt-oem-matched-sub">
+                                Uyğun: {p.matched_alt_oem}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         {bs.map((b) => {
                           const n = stockOf(p, b);
